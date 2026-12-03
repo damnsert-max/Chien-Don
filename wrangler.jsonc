@@ -1,0 +1,70 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chien-don-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    "ENVIRONMENT": "development",
+    "SITE_URL": "http://localhost:8787"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chien-don-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "chien-don-media" }
+  ],
+  "env": {
+    "staging": {
+      "name": "chien-don-site-staging",
+      "vars": { "ENVIRONMENT": "staging", "SITE_URL": "https://staging.example.invalid" },
+      "assets": {
+        "directory": "./dist/client",
+        "binding": "ASSETS",
+        "html_handling": "none",
+        "not_found_handling": "none"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "chien-don-db-staging",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "chien-don-media-staging" }]
+    },
+    "production": {
+      "name": "chien-don-site-production",
+      "vars": { "ENVIRONMENT": "production", "SITE_URL": "https://example.invalid" },
+      "assets": {
+        "directory": "./dist/client",
+        "binding": "ASSETS",
+        "html_handling": "none",
+        "not_found_handling": "none"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "chien-don-db",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "chien-don-media" }]
+    }
+  }
+}
