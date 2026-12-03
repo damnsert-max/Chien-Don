@@ -111,7 +111,9 @@ const defs: { [K in BlockType]: BlockDef<K> } = {
     anchor: 'hero',
     extraRules: (p, level): RespRules => {
       const r = p.ratio?.[level];
-      return r ? { ' .cd-hero-stage': { 'aspect-ratio': String(r) } } : {};
+      // 比例交給 CSS 變數，由 .cd-hero-stage::before 的墊片使用。
+      // 不直接把 aspect-ratio 鎖在 stage 上 —— 那會在標題變長時把內容切掉。
+      return r ? { ' .cd-hero-stage': { '--cd-hero-ratio': String(r) } } : {};
     },
   },
   brandIntro: {
@@ -188,7 +190,9 @@ const defs: { [K in BlockType]: BlockDef<K> } = {
       if (gap !== undefined) row.gap = `${gap}px`;
       if (align) row['justify-content'] = alignToFlex(align);
       if (Object.keys(row).length) rules[' .cd-ql-row'] = row;
-      if (align) rules[' .cd-ql-wrap'] = { 'justify-items': align === 'center' ? 'center' : align === 'right' ? 'end' : 'start' };
+      // 對齊只影響按鈕「內部」文字的位置，不改 justify-items ——
+  // 一旦改成 center，格線子項會縮到各自文字的寬度，按鈕就會參差不齊。
+  if (align) rules[' .cd-ql-btn'] = { 'justify-content': alignToFlex(align) };
       if (gap !== undefined) rules[' .cd-ql-float'] = { gap: `${gap}px` };
       return rules;
     },

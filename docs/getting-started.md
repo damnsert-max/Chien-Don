@@ -57,6 +57,9 @@ npx wrangler dev        # 或 npm run dev（會先 build 再啟動）
 | `npm run typecheck` | 只做型別檢查（前台 / Worker / 建置設定三個專案） |
 | `npm test` | 單元測試（vitest） |
 | `npm run test:e2e` | 瀏覽器驗收測試（需要 wrangler dev 已啟動） |
+| `npm run test:layout` | 12 種裝置寬度的版面稽核與 CLS 版面位移量測 |
+| `npm run test:stress` | 把極端長度的內容塞進 CMS，確認版面不會被撐破 |
+| `npm run test:parity` | 比對後台畫布與正式網站的 computed style 是否一致 |
 | `npm run db:migrate:local` | 套用 migration 到本機 D1 |
 | `npm run seed:local` | 放入佔位示範資料（可重複執行） |
 | `npm run admin:create` | 建立 / 重設管理員帳號 |

@@ -121,6 +121,25 @@ function blockSelector(mode, level, id, suffix) {
 
 > 這一點有單元測試守著：`tests/unit/style.test.ts` 會比對兩種模式產生的宣告內容相同。
 
+#### 寫死在 site.css 的響應式規則有一條鐵律
+
+樣式引擎產生的 CSS 會自動處理兩種模式，但 `src/styles/site.css` 裡**手寫**的
+`@media` 規則不會。每新增或修改一條 media query，都必須同步到檔案下方
+「編輯器畫布鏡像」那一段的 `.cv-tablet` / `.cv-mobile` 選擇器，
+而且**順序要一樣**（後面的覆寫前面的）。
+
+對應關係（畫布模擬寬度：桌機 1280 / 平板 834 / 手機 390）：
+
+| media query | 平板畫布 | 手機畫布 |
+| --- | --- | --- |
+| `max-width: 1023px` | ✓ | ✓ |
+| `max-width: 860px` | ✓ | ✓ |
+| `max-width: 639px` | — | ✓ |
+| `max-width: 420px` | — | ✓ |
+
+漏掉一條，後台預覽就會騙人。`npm run test:parity` 會逐項比對後台畫布與
+正式網站的 computed style，漏寫會直接測出來。
+
 ### 自動隱藏
 
 `availability(props)` 讓區塊自己回報「我現在有東西可顯示嗎」。

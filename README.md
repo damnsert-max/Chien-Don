@@ -55,7 +55,12 @@ npx wrangler dev                  # http://127.0.0.1:8787
 npm run typecheck   # TypeScript 全專案
 npm test            # 單元測試（64 項）
 npm run test:e2e    # 瀏覽器驗收測試（27 項，需先啟動 wrangler dev）
+npm run test:layout # 12 種裝置寬度的版面稽核 + CLS 版面位移
+npm run test:stress # 塞入極端長度的內容，確認版面不會被撐破
+npm run test:parity # 後台畫布與正式網站的 computed style 逐項比對
 ```
+
+後面三支都需要先啟動 `wrangler dev`。
 
 ## 目錄結構
 

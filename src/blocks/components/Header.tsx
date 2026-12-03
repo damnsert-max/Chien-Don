@@ -62,7 +62,7 @@ export function HeaderBlock({ block }: { block: Block<'header'> }) {
               </button>
             )}
             {p.cta.enabled && (
-              <A href={p.cta.href} target={p.cta.target} path="cta" className="cd-btn" style={{ padding: '10px 18px', fontSize: 14 }}>
+              <A href={p.cta.href} target={p.cta.target} path="cta" className="cd-btn cd-header-cta">
                 <Ed path="cta.label" value={p.cta.label} as="span" hideWhenEmpty={false} />
               </A>
             )}

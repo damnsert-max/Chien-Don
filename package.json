@@ -14,7 +14,10 @@
     "seed:local": "wrangler d1 execute chien-don-db --local --file=./migrations/seed/0001_seed_page.sql",
     "admin:create": "node scripts/create-admin.mjs",
     "test": "vitest run",
-    "test:e2e": "node tests/e2e/run.mjs"
+    "test:e2e": "node tests/e2e/run.mjs",
+    "test:layout": "node tests/e2e/layout-audit.mjs",
+    "test:stress": "node tests/e2e/layout-stress.mjs",
+    "test:parity": "node tests/e2e/canvas-parity.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",

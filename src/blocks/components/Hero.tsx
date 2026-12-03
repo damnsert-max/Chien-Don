@@ -59,6 +59,32 @@ export function HeroBlock({ block }: { block: Block<'hero'> }) {
         </div>
       </div>
 
+      {/* 高度保留：輪播一次只渲染一張，若各張文字長度不同，換頁時整個主視覺
+          會忽然變高變矮（版面位移）。這裡把其他張的文字用隱藏的方式一起排版，
+          讓高度永遠等於「最長那一張」，換頁時完全不動。
+          visibility: hidden 仍會佔位，aria-hidden 讓螢幕閱讀器與搜尋引擎忽略它。 */}
+      {count > 1 &&
+        p.slides.map((g, gi) =>
+          gi === idx ? null : (
+            <div
+              key={`ghost_${g.id}`}
+              className="cd-hero-slide"
+              aria-hidden="true"
+              style={{ visibility: 'hidden', pointerEvents: 'none' }}
+            >
+              <div className="cd-hero-inner" data-align={g.align}>
+                {g.eyebrow ? <span className="cd-hero-eyebrow">{g.eyebrow}</span> : null}
+                {g.headline ? <h1 className="cd-hero-h1">{g.headline}</h1> : null}
+                {g.subheadline ? <p className="cd-hero-sub">{g.subheadline}</p> : null}
+                <div className="cd-btn-row" style={{ marginTop: 10 }}>
+                  {g.button?.enabled ? <span className="cd-btn">{g.button.label}</span> : null}
+                  {g.button2?.enabled ? <span className="cd-btn">{g.button2.label}</span> : null}
+                </div>
+              </div>
+            </div>
+          ),
+        )}
+
       {p.showArrows && count > 1 && (
         <>
           <button
