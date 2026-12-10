@@ -32,6 +32,15 @@ export interface SiteData {
   news: NewsPost[];
 }
 
+/**
+ * 這個頁面在「正式網站上」真正會輸出的錨點（#products、#news…）。
+ *
+ * 區塊被隱藏時它的 <section id> 就不存在，指向它的選單連結會變成
+ * 點了沒反應的死連結。有了這份清單，元件才能把失效的連結藏起來，
+ * 後台也才能在發布前就警告。
+ */
+const AnchorsCtx = createContext<ReadonlySet<string>>(new Set<string>());
+
 const BridgeCtx = createContext<EditorBridge | null>(null);
 const DataCtx = createContext<SiteData | null>(null);
 const BlockIdCtx = createContext<string>('');
@@ -50,6 +59,16 @@ export function SiteDataProvider({ value, children }: { value: SiteData; childre
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>;
 }
 
+export function AnchorsProvider({
+  value,
+  children,
+}: {
+  value: ReadonlySet<string>;
+  children: ReactNode;
+}) {
+  return <AnchorsCtx.Provider value={value}>{children}</AnchorsCtx.Provider>;
+}
+
 export function BlockIdProvider({ id, children }: { id: string; children: ReactNode }) {
   return <BlockIdCtx.Provider value={id}>{children}</BlockIdCtx.Provider>;
 }
@@ -57,6 +76,7 @@ export function BlockIdProvider({ id, children }: { id: string; children: ReactN
 export const useBridge = (): EditorBridge | null => useContext(BridgeCtx);
 export const useSiteData = (): SiteData | null => useContext(DataCtx);
 export const useBlockId = (): string => useContext(BlockIdCtx);
+export const useAnchors = (): ReadonlySet<string> => useContext(AnchorsCtx);
 
 /** 目前是否處於「可直接編輯」狀態 */
 export function useEditing(): boolean {

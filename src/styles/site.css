@@ -21,6 +21,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* 錨點捲動用 CSS 就夠了，不需要 JavaScript 介入。
+   scroll-padding-top 是為了讓置頂的頁首不會蓋住跳過去的區塊標題。 */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 /* 版面穩定性的兩條基本規則。
    這個網站的內容由後台隨時改動，版面不能因為「字變長了」就跑掉：
    1) flex / grid 的子項預設 min-width 是 auto，會被內容撐得比格子還寬 →
@@ -135,6 +140,9 @@
   pointer-events: none;
 }
 .cd-hero-slide { grid-area: hero; position: relative; min-width: 0; }
+/* 非當前的輪播圖仍然佔位（所以區塊高度等於最長那一張，換頁不會抽動），
+   但看不到也點不到。切換只是改 data-active，不需要 JavaScript 重畫任何東西。 */
+.cd-hero-slide[data-active="false"] { visibility: hidden; pointer-events: none; }
 .cd-hero-slide > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cd-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 100%); }
 .cd-hero-inner {

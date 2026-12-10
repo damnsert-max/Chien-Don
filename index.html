@@ -8,6 +8,7 @@
   </head>
   <body class="cd-site">
     <div id="root"></div>
-    <script type="module" src="/src/site/main.tsx"></script>
+    <!-- 頁面內容由 Worker 在伺服器端渲染完成；這支腳本只負責選單與輪播 -->
+    <script type="module" src="/src/site/enhance.ts"></script>
   </body>
 </html>

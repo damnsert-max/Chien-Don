@@ -12,6 +12,8 @@ import { A, Ed } from '../editable';
 import { SectionHead, buttonLook } from '../ui';
 import { useBlockEditor } from '../context';
 import { Icon } from '@shared/icons';
+import { useAnchors } from '../context';
+import { isDeadAnchor } from '../links';
 import type { Availability } from '@shared/style';
 import type { Block, Device, QuickLinkButton, QuickLinksProps } from '@shared/types';
 
@@ -36,7 +38,10 @@ export function QuickLinksBlock({ block }: { block: Block<'quickLinks'> }) {
   const p: QuickLinksProps = block.props;
   const { editing, device, select, selectedPath } = useBlockEditor();
 
-  const shown = p.buttons.filter((b) => buttonVisibleOn(b, device));
+  const anchors = useAnchors();
+  const shown = p.buttons.filter(
+    (b) => buttonVisibleOn(b, device) && (editing || !isDeadAnchor(b.href, anchors)),
+  );
   const hiddenCount = p.buttons.length - shown.length;
 
   if (shown.length === 0) {

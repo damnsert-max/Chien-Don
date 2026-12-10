@@ -9,6 +9,7 @@ import { escapeHtml, escapeJsonLd, htmlCsp, json, notFound, SECURITY_HEADERS } f
 import { optionalAuth } from '../lib/auth';
 import { getPageRow, getSiteSettings, listCategories, listNews, listProducts, parseDoc } from '../lib/data';
 import { randomToken } from '../lib/crypto';
+import { renderPageMarkup } from '../lib/render';
 import { sanitizePageDoc } from '../../src/shared/sanitize';
 import { sanitizeDeps } from '../../src/shared/blockTemplates';
 import { defaultHomeDoc } from '../../src/shared/defaults';
@@ -128,7 +129,6 @@ function headTags(payload: SitePayload, siteUrl: string, path: string, nonce: st
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
     s.favicon?.url ? `<link rel="icon" href="${escapeHtml(s.favicon.url)}" />` : '',
     `<script type="application/ld+json" nonce="${nonce}">${jsonLd(payload, siteUrl)}</script>`,
-    `<script type="application/json" id="cd-bootstrap" nonce="${nonce}">${escapeJsonLd(payload)}</script>`,
   ];
   return tags.filter(Boolean).join('\n    ');
 }
@@ -146,7 +146,22 @@ export async function renderSiteHtml(req: Request, env: Env, path: string): Prom
   const payload = await buildPayload(env, req, 'home');
   const nonce = randomToken(16);
 
-  const out = html.replace('<!--cd-head-->', headTags(payload, siteUrl, path, nonce));
+  // 伺服器端就把頁面畫好。瀏覽器拿到的是完整的 HTML，
+  // 不需要先下載 React 再等它跑完才看得到東西；JS 沒載入也讀得到全部內容。
+  //
+  // 用的是跟後台編輯器畫布同一套元件，所以「後台所見」就是「網站所得」。
+  // renderToString 會自動把後台輸入的文字做 HTML 跳脫，不可能變成可執行的標籤。
+  const body = renderPageMarkup(payload, nonce);
+  const previewBar =
+    payload.mode === 'preview'
+      ? '<div class="cd-preview-bar"><strong>草稿預覽</strong>' +
+        '<span>這是尚未發布的內容，一般訪客看到的仍是目前的正式版本。</span>' +
+        '<a href="/admin/editor">回編輯器</a></div>'
+      : '';
+
+  const out = html
+    .replace('<!--cd-head-->', headTags(payload, siteUrl, path, nonce))
+    .replace('<div id="root"></div>', `<div id="root">${previewBar}${body}</div>`);
 
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',

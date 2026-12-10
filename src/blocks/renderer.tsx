@@ -5,7 +5,7 @@
  * 所以「編輯器看到的」就是「網站長出來的」。
  */
 import { Fragment, type ReactNode } from 'react';
-import { BlockIdProvider } from './context';
+import { AnchorsProvider, BlockIdProvider } from './context';
 import { blockAvailability, blockExtraRules, getDef } from './registry';
 import {
   buildBlockCss,
@@ -25,9 +25,29 @@ export interface BlockRenderInfo {
   autoHidden: boolean;
 }
 
+/**
+ * 這份頁面在「正式網站上」真正會輸出的錨點。
+ *
+ * 刻意不看 renderHidden：編輯器會把隱藏的區塊也畫出來，
+ * 但那些區塊在正式網站上並不存在，所以錨點清單必須以正式網站為準，
+ * 編輯器才能在發布前就告訴你「這個連結上線後會點不動」。
+ */
+export function pageAnchors(doc: PageDoc): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const block of doc.blocks) {
+    const avail = effectiveVisibility(block, blockAvailability(block));
+    if (isHiddenEverywhere(avail)) continue;
+    const anchor = getDef(block.type).anchor;
+    if (anchor) out.add(anchor);
+  }
+  return out;
+}
+
 export interface PageRendererProps {
   doc: PageDoc;
   cssMode: CssMode;
+  /** 伺服器端渲染時帶入 CSP nonce，讓內嵌的 <style> 通過政策檢查 */
+  cssNonce?: string;
   /** 編輯器中即使隱藏也要渲染出來，才能重新選取 / 開啟 */
   renderHidden?: boolean;
   /** 編輯器用：在每個區塊外層加上選取框 */
@@ -107,11 +127,14 @@ function BlockNode({ block }: { block: Block }) {
   );
 }
 
-export function PageRenderer({ doc, cssMode, renderHidden = false, wrapBlock }: PageRendererProps) {
+export function PageRenderer({ doc, cssMode, cssNonce, renderHidden = false, wrapBlock }: PageRendererProps) {
   const css = buildPageCss(doc, cssMode, renderHidden);
+  const anchors = pageAnchors(doc);
   return (
-    <>
-      <style data-cd-page-css>{css}</style>
+    <AnchorsProvider value={anchors}>
+      <style data-cd-page-css nonce={cssNonce}>
+        {css}
+      </style>
       {doc.blocks.map((block) => {
         const auto = blockAvailability(block);
         const availability = effectiveVisibility(block, auto);
@@ -126,6 +149,6 @@ export function PageRenderer({ doc, cssMode, renderHidden = false, wrapBlock }: 
           <Fragment key={block.id}>{wrapBlock ? wrapBlock(block, node, info) : node}</Fragment>
         );
       })}
-    </>
+    </AnchorsProvider>
   );
 }

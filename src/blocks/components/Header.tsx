@@ -2,13 +2,18 @@ import { useState } from 'react';
 import { A, Ed, EdImg } from '../editable';
 import { useBlockEditor } from '../context';
 import { Icon } from '@shared/icons';
+import { useAnchors } from '../context';
+import { isDeadAnchor } from '../links';
 import type { Block, HeaderProps, NavProps } from '@shared/types';
 
 export function HeaderBlock({ block }: { block: Block<'header'> }) {
   const p: HeaderProps = block.props;
   const { editing, device } = useBlockEditor();
   const [open, setOpen] = useState(false);
-  const items = p.items.filter((i) => i.visible);
+  // 正式網站上：指向已隱藏區塊的選單項目會點不動，直接不顯示。
+  // 編輯器裡保留，才看得到、改得到（旁邊會有警告）。
+  const anchors = useAnchors();
+  const items = p.items.filter((i) => i.visible && (editing || !isDeadAnchor(i.href, anchors)));
 
   return (
     <header
@@ -104,7 +109,9 @@ export function HeaderBlock({ block }: { block: Block<'header'> }) {
 
 export function NavBlock({ block }: { block: Block<'nav'> }) {
   const p: NavProps = block.props;
-  const items = p.items.filter((i) => i.visible);
+  const { editing } = useBlockEditor();
+  const anchors = useAnchors();
+  const items = p.items.filter((i) => i.visible && (editing || !isDeadAnchor(i.href, anchors)));
   return (
     <div className="cd-container">
       <nav
