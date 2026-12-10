@@ -138,3 +138,49 @@ describe('sanitizePageDoc', () => {
     }
   });
 });
+
+/**
+ * 迴歸測試：`text` 這個鍵在區塊裡是「文字內容」，不是顏色。
+ *
+ * 曾經因為 COLOR_KEYS 裡混入了主題色票的名稱（text / bg / border…），
+ * 導致使用者在後台輸入的文字因為「不是合法色碼」而被整個還原成預設值。
+ * 後台看起來能編輯、存檔也不報錯，但內容永遠改不動。
+ */
+describe('以 text 命名的文字欄位不可被當成顏色', () => {
+  it('品牌介紹的條列特色可以被改寫', () => {
+    const doc = defaultHomeDoc();
+    const brand = doc.blocks.find((b) => b.type === 'brandIntro')!;
+    (brand.props as { bullets: { id: string; text: string }[] }).bullets = [
+      { id: 'bl_1', text: '豬肉選用雙溪黑毛溫體豬' },
+      { id: 'bl_2', text: '透抽切塊下去包，不打魚漿' },
+      { id: 'bl_3', text: '蝦仁逐隻現剝、挑除腸泥' },
+    ];
+    const out = sanitizePageDoc(doc, sanitizeDeps);
+    const got = out.blocks.find((b) => b.type === 'brandIntro')!.props as {
+      bullets: { text: string }[];
+    };
+    expect(got.bullets.map((b) => b.text)).toEqual([
+      '豬肉選用雙溪黑毛溫體豬',
+      '透抽切塊下去包，不打魚漿',
+      '蝦仁逐隻現剝、挑除腸泥',
+    ]);
+  });
+
+  it('頁首公告文字可以被改寫', () => {
+    const doc = defaultHomeDoc();
+    const header = doc.blocks.find((b) => b.type === 'header')!;
+    (header.props as { announcement: { text: string } }).announcement.text = '本週三公休一天';
+    const out = sanitizePageDoc(doc, sanitizeDeps);
+    const got = out.blocks.find((b) => b.type === 'header')!.props as {
+      announcement: { text: string };
+    };
+    expect(got.announcement.text).toBe('本週三公休一天');
+  });
+
+  it('主題色票仍然只接受合法色碼', () => {
+    const doc = defaultHomeDoc();
+    const before = doc.theme.text;
+    (doc.theme as { text: string }).text = 'javascript:alert(1)';
+    expect(sanitizePageDoc(doc, sanitizeDeps).theme.text).toBe(before);
+  });
+});

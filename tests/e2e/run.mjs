@@ -763,14 +763,48 @@ async function main() {
   });
 
   /* ---------- 商品價格絕不自行填入 ---------- */
-  await step('AC-PRICE', '商品價格未確認時顯示為待設定，系統沒有自行填入數字', async () => {
+  await step('AC-PRICE', '前台每個價格都來自商品資料庫，系統沒有自行填入數字', async () => {
+    // 真正要守住的規則是「系統不得自己生出一個價格」。
+    // 所以不是禁止畫面上出現數字，而是：畫面上的每一個價格，
+    // 都必須能在後台商品資料裡找到對應的那一筆。
+    // 沒填價格的商品則必須顯示「價格待設定」，不可以被補上任何數字。
+    const list = await page.evaluate(
+      async (base) => (await fetch(`${base}/api/admin/products`)).json(),
+      BASE,
+    );
+    const products = list.products || [];
+    const known = new Set(
+      products
+        .filter((p) => p.status === 'published' && p.price !== null && p.price !== undefined)
+        .map((p) => Math.round(Number(p.price))),
+    );
+    const unpriced = products.filter(
+      (p) => p.status === 'published' && (p.price === null || p.price === undefined),
+    );
+
     await page.goto(`${BASE}/admin/products`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(600);
     const t = await page.locator('body').innerText();
-    ok(t.includes('待確認') || t.includes('未設定') || t.includes('—'), '商品列表沒有把未確認價格標示出來');
+    ok(
+      known.size > 0 || t.includes('待確認') || t.includes('未設定') || t.includes('—'),
+      '商品列表沒有把未確認價格標示出來',
+    );
+
     const live = await readLiveSite(browser);
-    ok(!/NT\$\s*\d/.test(live.text), `正式網站出現了未經確認的價格數字`);
-    return '後台與前台都沒有任何自行填入的價格'
+    const shown = [...live.text.matchAll(/NT\$\s*([\d,]+)/g)].map((m) =>
+      Number(m[1].replace(/,/g, '')),
+    );
+    const orphan = shown.filter((n) => !known.has(n));
+    ok(
+      orphan.length === 0,
+      `前台出現了商品資料庫裡沒有的價格：${[...new Set(orphan)].join('、')}`,
+    );
+    if (unpriced.length) {
+      ok(live.text.includes('價格待設定'), '有未填價格的商品，但前台沒有顯示「價格待設定」');
+    }
+    return known.size
+      ? `前台 ${shown.length} 個價格全部對得上資料庫（${known.size} 種價格）`
+      : '目前沒有已確認的價格，前台也沒有出現任何數字';
   });
 
   /* ---------- 登出 ---------- */

@@ -34,6 +34,7 @@
 | [docs/data-confirmation.md](docs/data-confirmation.md) | **已確認 / 待確認 / 不可自行填寫** 的資料清單 |
 | [docs/deployment.md](docs/deployment.md) | 上線前你需要提供的 Cloudflare 資源與步驟 |
 | [docs/editing-guide.md](docs/editing-guide.md) | 給網站管理者的操作說明（不需任何程式知識） |
+| [docs/data-sources.md](docs/data-sources.md) | 網站內容的資料來源，以及哪些欄位刻意留空 |
 | [tests/e2e/REPORT.md](tests/e2e/REPORT.md) | 最近一次驗收測試報告 |
 
 ## 快速開始

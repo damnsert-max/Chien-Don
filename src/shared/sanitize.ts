@@ -132,9 +132,18 @@ function looksLikeImage(v: unknown): boolean {
 
 const IMAGE_KEYS = new Set(['image', 'bgImage', 'logoImage', 'favicon', 'ogImage']);
 const HREF_KEYS = new Set(['href', 'canonical', 'mapEmbedUrl']);
+/**
+ * 「值必須是顏色」的區塊屬性名稱。
+ *
+ * 這裡只能放區塊屬性，不可以放主題色票的名稱（primary、text、bg、border…）。
+ * 主題有自己的 sanitizeTheme()，根本不會走到這裡；
+ * 而 `text` 在區塊裡是「文字內容」的欄位名（頁首公告、自訂文字區塊、
+ * 品牌介紹與團購的條列特色都用它）。把 `text` 當成顏色的話，
+ * 使用者打的字會因為「不是合法色碼」而被整個還原成預設值 ——
+ * 後台看起來能編輯，存檔後卻永遠改不動。
+ */
 const COLOR_KEYS = new Set([
   'bgColor', 'textColor', 'borderColor', 'iconColor', 'cardBg',
-  'primary', 'primaryDark', 'secondary', 'accent', 'text', 'textMuted', 'bg', 'bgAlt', 'border',
 ]);
 
 function sanitizeByTemplate(template: unknown, value: unknown, key: string, depth: number): unknown {
